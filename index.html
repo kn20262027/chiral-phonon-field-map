@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field map: chiral phono-magnetics</title>
+<style>
+:root{--bg:#fbfbf9;--fg:#1c1f24;--mut:#636a73;--card:#fff;--line:#d9dbd6;--for:#2563a8;--against:#c2571a;--other:#6f747b;--hl:#111}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e8e9ea;--mut:#9aa1a9;--card:#1d2024;--line:#353a40;--for:#6fa8e8;--against:#f09455;--other:#a3a9b0;--hl:#fff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,sans-serif;padding:24px}
+main{max-width:1280px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:36px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+p{margin:6px 0;max-width:90ch}.mut{color:var(--mut)}nav a{margin-right:14px;color:var(--for)}
+.chainwrap{overflow-x:auto}.chaing{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:880px;margin:12px 0}.rowh{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:6px}.step.th{border-top:4px solid var(--fg);font-size:13px}.step.th p{margin:0 0 6px}.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:14px 0}.step{flex:1 1 170px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}.step b{display:block}.arrow{align-self:center;color:var(--mut)}
+#wrap{overflow-x:auto}#map{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;min-width:930px}
+#map h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px}
+.node{display:block;width:100%;text-align:left;font:inherit;font-size:12.5px;line-height:1.35;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;cursor:pointer;position:relative;z-index:1}
+.node.exp{border-left:5px solid var(--other)}.node.exp.for{border-left-color:var(--for)}.node.exp.against{border-left-color:var(--against)}
+.node.on{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl)}#map.sel .node:not(.on){opacity:.28}
+#lines{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}#lines path{fill:none;stroke:var(--mut);stroke-width:1.3}
+#info{min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.col{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--other);border-radius:8px;padding:10px 14px}
+.col.for{border-top-color:var(--for)}.col.against{border-top-color:var(--against)}.col h3{margin:0 0 6px;font-size:15px}.col li{margin-bottom:7px}.col ul{padding-left:18px;margin:0}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--mut);white-space:nowrap}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:13px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--bg)}
+ .controls{display:none}
+@media(max-width:1366px),(pointer:coarse){
+body{padding:clamp(12px,2vw,24px);font-size:1rem;overflow-wrap:anywhere}
+h1{font-size:1.65rem;line-height:1.22}h2{font-size:1.3rem}
+nav{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:12px}
+nav a,.controls button{display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:.94rem}
+.step,.step.th,table,.node{font-size:.9rem}.step{padding:10px}.tag{font-size:.8rem}
+th,td{padding:9px}table{table-layout:fixed}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.panel{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0}
+.controls{display:flex;gap:6px}
+.controls button{background:var(--card);color:var(--for);border:1px solid var(--line);border-radius:8px;padding:0 12px;font-weight:600}
+#clear{margin-left:auto}#clear:disabled{opacity:.55}
+#info{max-height:16vh;overflow:auto;margin:6px 0 0;font-size:.92rem;min-height:0}
+#wrap{padding:3px;scroll-padding:4px}
+#map{min-width:940px;gap:16px}
+#map h3{font-size:.82rem;letter-spacing:.025em;text-transform:none;min-height:3em}
+.node{min-height:46px;padding:7px;scroll-margin-top:30vh}
+.node[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#map.sel .node:not(.on){opacity:.45}
+#left,#right{display:none}
+}
+@media(max-width:990px){
+#left,#right{display:inline-flex}
+.chaing{min-width:0;grid-template-columns:2fr 3fr;grid-template-rows:auto repeat(5,auto);grid-auto-flow:column}
+.rowh{grid-column:auto;font-size:.81rem;letter-spacing:.025em}
+.step.th{border-top:1px solid var(--line);border-left:3px solid var(--for)}
+.cols>.col:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:660px){table{min-width:660px}.controls button{padding:0 6px;font-size:.84rem}.chaing{grid-template-columns:1fr 1.35fr}.step{padding:7px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Chiral phonons and ultrafast THz phono-magnetism: map of the field</h1>
+<p class="mut">State at 24 December 2026. Built from your literature folder, citing papers and web searches. Many sources were read only as abstracts or search summaries. "?" marks an unconfirmed affiliation. Links in the map are my reading of the papers.</p>
+<nav><a href="#chain">The chain (with theorists)</a><a href="#mapsec">Connection map</a><a href="#ev">For and against</a><a href="#src">THz sources</a><a href="#met">Methods</a><a href="#th">Theories</a><a href="#grp">Groups</a><a href="#open">Open questions</a></nav>
+
+<h2 id="chain">The chain: experiment and theory</h2>
+<div class="chainwrap"><div class="chaing"><div class="rowh">What happens in the lab</div><div class="step"><b>1. Source &rarr;</b>Circular or elliptical THz / mid-IR light</div><div class="step"><b>2. What is driven &rarr;</b>A pair of phonons, a soft mode, a magnon-polaron, or electrons directly</div><div class="step"><b>3. What happens &rarr;</b>Ions circle; angular momentum may pass to spins, orbitals or other orders</div><div class="step"><b>4. Probe &rarr;</b>Optical rotation, stray field, X-ray, transport</div><div class="step"><b>5. Claim </b>Effective field, real magnetization, or optical effect only. <i>These are three different things.</i></div><div class="rowh">What theorists say at this step</div><div class="step th"><p>Theory has no special role at this step in this map.</p></div><div class="step th"><p><b>Juraschek, Spaldin</b>which phonons carry how large a moment</p><p><b>L. Zhang, Niu</b>phonon angular momentum</p><p><b>Rebane (1983)</b>optical phonons carry a magnetic moment, seen as Faraday rotation in an applied static field</p></div><div class="step th"><p><b>Juraschek, Spaldin, Balatsky</b>ions act as current loops</p><p><b>Juraschek, Narang</b>phonons polarize spins</p><p><b>Geilhufe, Shabala</b>circling lattice drives electrons</p><p><b>Geilhufe</b>inertial spin-rotation coupling</p><p><b>Chaudhary, Juraschek</b>orbit-lattice coupling to crystal-field levels</p><p><b>Oppeneer and co-workers</b>resonant inverse Faraday effect between crystal-field levels</p><p><b>Pitaevskii; Pershan</b>a rotating light field can induce magnetization (inverse Faraday effect)</p><p><b>Klebl, Balatsky; Yao, Murakami</b>circling ions give electrons a geometric (Berry) phase, and with it angular momentum</p><p><b>Ceresoli, Tosatti; Trifunovic; Xiao, Ren, Niu</b>foundations: slow atomic motion produces an electronic orbital moment</p><p><b>Urazhdin</b>orbital currents on bonds</p></div><div class="step th"><p><b>Sellati, Fiore, Benfatto</b>rotation can appear with no magnetization</p></div><div class="step th"><p><b>Merlin</b>field large inside the material, small outside; phonon chirality itself plays no role</p><p><b>Benfatto group</b>the signal may be optical only</p></div></div></div>
+
+<h2 id="mapsec">Connection map</h2>
+<p>Select any box to see what it connects to. Select it again to clear. A solid line to an explanation means the paper invokes or supports it; a dashed line means it argues against it or finds it too small. Bar colour on experiments: <span style="color:var(--for)"><b>supports</b></span> a magnetic response, <span style="color:var(--against)"><b>limits</b></span> it, <span style="color:var(--other)"><b>different question</b></span>.</p>
+<section class="explorer" aria-labelledby="mapsec"><div class="panel"><div class="controls"><button id="left">Sources</button><button id="right">Theorists</button><button id="clear" disabled>Clear selection</button></div><div id="info" role="status">Nothing selected.</div></div>
+<div id="wrap"><div id="map"><svg id="lines"></svg></div></div></section>
+
+<h2 id="ev">Evidence for and against a large real magnetization</h2>
+<div class="cols">
+<div class="col for"><h3>For a magnetic or time-reversal-breaking response</h3><ul>
+<li><b>SrTiO3</b>, Kerr, about 0.1 &micro;B per cell inferred, about 10,000 times ionic theory <span class="tag">published</span> Assumes rotation converts to magnetization.</li>
+<li><b>CeF3</b>, above 0.9 T effective field on Ce spins, phonon-resonant <span class="tag">published</span> Paramagnet: a field on spins, not a general proof.</li>
+<li><b>LiNbO3</b>, about 10 nuclear magnetons per cell, roughly half from phonons and the rest electronic <span class="tag">published</span> Optical only.</li>
+<li><b>KTaO3</b>, helicity-odd Faraday signal <span class="tag">preprint</span></li>
+<li><b>&alpha;-TeO2</b>, about 14 mT, follows mechanical angular momentum <span class="tag">preprint</span></li>
+<li><b>SrTiO3</b>, second-harmonic circular dichroism; "ionic magnetization" <span class="tag">preprints</span> Shows symmetry breaking, not size.</li>
+<li><b>CeF3</b>, optical centrifuge, Raman phonon <span class="tag">preprint</span></li>
+</ul></div>
+<div class="col against"><h3>Against, or limiting it</h3><ul>
+<li><b>SiC</b>, large rotation but stray field implies below 1 mT <span class="tag">preprint</span> One diamagnet, room temperature.</li>
+<li><b>EuTiO3</b>, optical signal but X-ray dichroism limits of 0.03 and 0.11 &micro;B on Eu <span class="tag">preprint</span> Per Eu 4f and 5d shell; the 5d limit is above the 0.1 &micro;B per cell claimed for SrTiO3, so it does not exclude that size.</li>
+<li><b>Theory</b>: rotation without magnetization from third-order optics <span class="tag">published</span></li>
+<li><b>Theory</b>: large "non-Maxwellian" field inside, little outside <span class="tag">published</span></li>
+</ul></div>
+<div class="col"><h3>Different question, or complicates the picture</h3><ul>
+<li><b>SrTiO3</b> X-ray diffraction: oxygen carries about 90% of phonon angular momentum; magnetization not measured (the authors say it explains the induced magnetism) <span class="tag">preprint</span></li>
+<li><b>CeF3</b>: response follows crystal-field resonance, not phonons <span class="tag">preprint</span></li>
+<li><b>Magnetic switching</b> on phononic substrates: on resonance weakly sensitive to ellipticity; heating may contribute (Fennema et al. 2026) <span class="tag">published</span></li>
+<li><b>Static-field phonon moments</b> (Cd3As2, PbTe, MoS2): strong coupling, not driven magnetization</li>
+<li><b>&alpha;-quartz</b> orbital Seebeck: angular-momentum transfer <span class="tag">published</span></li>
+</ul></div>
+</div>
+<p><b>My reading:</b> the positive results are mostly optical; the two most direct new tests are negative but are preprints on other materials. Nobody has yet tested one material under one drive with all the probes.</p>
+
+<h2 id="src">THz and mid-IR sources</h2>
+<p class="mut">"Peak" and "peak-to-peak (p-p)" fields are not interchangeable. p-p is roughly twice the peak.</p>
+<div class="tbl" id="tsrc"></div>
+<h2 id="met">Methods and probes</h2><div class="tbl" id="tmet"></div>
+<h2 id="th">Theories: what explains the signal?</h2><div class="tbl" id="tth"></div>
+<h2 id="grp">Groups</h2><p class="mut">PI is usually taken as the senior author (my inference). Not exhaustive.</p><div class="tbl" id="tgrp"></div>
+<h2 id="open">Open questions</h2>
+<ol>
+<li>Do stray-field or X-ray dichroism tests on SrTiO3, KTaO3 and CeF3 agree with the optical values?</li>
+<li>How much of the rotation is third-order optics? Pump and probe wavelength dependence would help.</li>
+<li>Can effective field, magnetization and rotation be measured on one sample under one drive?</li>
+<li>Can circular THz select FePSe3 magnon-polarons by handedness?</li>
+<li>Can inertial (spin-rotation) effects be separated at all?</li>
+<li>No NV-centre or SQUID test of driven phonon magnetization was found.</li>
+</ol>
+</main>
+<script>
+const col=["THz / mid-IR source","Experimental group","Experiment","Probe","Explanation","Theorist"];
+const N={
+s1:[0,"Organic crystal + quarter-wave plate"],s2:[0,"Two organic crystals, delayed"],s3:[0,"DAST difference-frequency (8-14 THz)"],s4:[0,"OPA difference-frequency, mid-IR"],s5:[0,"Accelerator: TELBE"],s6:[0,"Free-electron laser: FELIX"],s7:[0,"Linear THz (laser-based)"],s8:[0,"Difference-frequency, Yb laser"],s11:[0,"PNPA, signal + idler, delayed"],s12:[0,"LiNbO3 tilted front (elliptical, 0.5 THz)"],s10:[0,"Optical centrifuge"],
+g1:[1,"Bonetti, Basini"],g2:[1,"H. Zhu (Rice), V. Milner (UBC)"],g3:[1,"J. Johnson (BYU)"],g4:[1,"Cavalleri (MPSD)"],g5:[1,"Kamba, Kadlec"],g6:[1,"C. Tian (Fudan)"],g7:[1,"J. Johnson (BYU), Staub (PSI)"],g8:[1,"Mankowsky (PSI)"],g9:[1,"Gedik (MIT)"],g10:[1,"Kimel, Afanasiev"],g11:[1,"Kirilyuk, Davies"],g12:[1,"Choi, Urazhdin, Nelson"],
+e1:[2,"SrTiO3 Kerr rotation","for"],e2:[2,"CeF3 effective field","for"],e3:[2,"LiNbO3 Faraday","for"],e4:[2,"SiC stray field","against"],e5:[2,"KTaO3 Faraday","for"],e6:[2,"TeO2 Kerr","for"],e7:[2,"EuTiO3 X-ray dichroism","against"],e8:[2,"SrTiO3 X-ray diffraction","other"],e9:[2,"FePSe3 magnon-polarons","other"],e10:[2,"MnPS3:Ni domain walls","other"],e11:[2,"Magnetic switching on substrates","other"],e12:[2,"SrTiO3 second harmonic","for"],e13:[2,"CeF3 centrifuge","for"],e14:[2,"CeF3 wavelength-resolved","other"],
+m1:[3,"Faraday / Kerr rotation"],m2:[3,"Stray-field magnetometry"],m3:[3,"X-ray magnetic dichroism"],m4:[3,"Ultrafast X-ray diffraction"],m5:[3,"Second-harmonic polarimetry / imaging"],m6:[3,"Birefringence / ellipticity polarimetry"],m7:[3,"Magneto-optic imaging"],
+t1:[4,"Ionic current loops"],t2:[4,"Spin-phonon effective field"],t3:[4,"Electron-phonon transfer"],t4:[4,"Phonon Barnett (inertial)"],t5:[4,"Non-Maxwellian field"],t6:[4,"Third-order optics, no magnetization"],t7:[4,"Crystal-field resonance"],t8:[4,"Quantum ionic / orbital models"],t9:[4,"Magnon-phonon hybridization"],t10:[4,"Electronic inverse Faraday effect"],t11:[4,"Berry phase / quantum geometry"],
+h1:[5,"Juraschek"],h2:[5,"Spaldin, Balatsky"],h3:[5,"Narang, Neuman"],h4:[5,"Geilhufe"],h5:[5,"Shabala"],h6:[5,"Merlin"],h7:[5,"Sellati, Fiore, Benfatto"],h8:[5,"Chaudhary"],h9:[5,"Oppeneer"],h10:[5,"Urazhdin"],h11:[5,"Klebl; Yao, Murakami"],h12:[5,"Pitaevskii, Pershan (1960s)"],h13:[5,"Ceresoli; Trifunovic; Ren, Niu"]};
+const TH={h1:["t1","t2","t7"],h2:["t1","t11"],h3:["t2"],h4:["t3","t4"],h5:["t3","t11"],h6:["t5"],h7:["t6"],h8:["t7"],h9:["t7","t10"],h10:["t8"],h11:["t11"],h12:["t10"],h13:["t11"]};
+const P={
+e1:["s1","g1","m1",["t3","t4"],"Basini et al., Nature 628, 534 (2024)",["t1","t6"]],
+e2:["s3","g2","m1",["t2"],"Luo et al., Science 382, 698 (2023)",["t7"]],
+e3:["s2","g3","m1",["t1","t10"],"Biggs et al., Sci. Adv. 12, eaec8970 (2026)"],
+e4:["s4","g4",["m2","m1"],["t1","t6"],"Wu et al., arXiv 2611.17222"],
+e5:["s5","g5","m1",["t1"],"Kadlec et al., arXiv 2608.27060",["t3"]],
+e6:["s8","g6","m1",["t8"],"Wang and Tian, arXiv 2611.02594",["t1","t3"]],
+e7:[["s11","s1"],"g7",["m3","m1","m4"],["t1","t10"],"Allington et al., arXiv 2609.28214"],
+e8:["s1","g8","m4",["t1"],"Mankowsky et al., arXiv 2607.01841"],
+e9:["s7","g9","m6",["t9"],"Ning et al., arXiv 2410.10693 (linear THz)"],
+e10:["s6","g10","m5",["t2"],"Bilyk et al., arXiv 2609.23563"],
+e11:["s6","g11","m7",["t2","t4"],"Davies et al., Nature 628, 540 (2024)"],
+e12:["s12","g12",["m5","m1"],["t8"],"Choi et al., arXiv 2609.09497"],
+e13:["s10","g2","m1",["t2"],"Huang et al., arXiv 2609.14179"],
+e14:["s6","g11","m1",["t7"],"Zalewski et al., arXiv 2607.08519",["t2"]]};
+const map=document.getElementById("map"),svg=document.getElementById("lines"),info=document.getElementById("info"),el={};
+const cols=col.map(t=>{const d=document.createElement("div"),h=document.createElement("h3");h.textContent=t;d.append(h);map.append(d);return d});
+for(const[k,[c,t,v]]of Object.entries(N)){const b=document.createElement("button");b.className="node"+(c===2?" exp "+v:"");b.textContent=t;b.setAttribute("aria-pressed","false");b.onclick=()=>pick(k);cols[c].append(b);el[k]=b}
+let cur=null;
+const arr=x=>[].concat(x),all=e=>[...P[e][3],...(P[e][5]||[])];
+const chain=e=>[...arr(P[e][0]),P[e][1],e,...arr(P[e][2]),...all(e)];
+function draw(){svg.innerHTML="";if(!cur)return;
+let ths=[];if(cur[0]==="h")ths=TH[cur];else if(N[cur][0]===4)ths=[cur];
+const exps=Object.keys(P).filter(e=>cur[0]==="h"?all(e).some(k=>ths.includes(k)):chain(e).includes(cur)),on=new Set([cur,...ths]),R=map.getBoundingClientRect(),done=new Set();
+const line=(a,b,no)=>{const id=a+b+!!no;if(done.has(id))return;done.add(id);const x=el[a].getBoundingClientRect(),y=el[b].getBoundingClientRect(),x1=x.right-R.left,y1=x.top+x.height/2-R.top,x2=y.left-R.left,y2=y.top+y.height/2-R.top,p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",`M${x1} ${y1}C${x1+20} ${y1} ${x2-20} ${y2} ${x2} ${y2}`);if(no)p.setAttribute("stroke-dasharray","5 4");svg.append(p)};
+for(const e of exps){const keep=k=>!ths.length||ths.includes(k);chain(e).filter(k=>N[k][0]!==4||keep(k)).forEach(k=>on.add(k));arr(P[e][0]).forEach(s=>line(s,P[e][1]));line(P[e][1],e);const m=arr(P[e][2]);m.forEach(k=>line(e,k));P[e][3].filter(keep).forEach(k=>line(m[0],k));(P[e][5]||[]).filter(keep).forEach(k=>line(m[0],k,true))}
+const shown=ths.length?ths:[...on].filter(k=>N[k][0]===4);
+for(const h in TH)for(const k of TH[h])if(shown.includes(k)&&(cur[0]!=="h"||h===cur)){on.add(h);line(k,h)}
+for(const k in el){el[k].classList.toggle("on",on.has(k));el[k].setAttribute("aria-pressed",k===cur)}
+const names=a=>a.map(e=>N[e][1]+" ("+P[e][4]+")").join("; ")||"none in this map";
+if(ths.length){info.textContent=N[cur][1]+". Explanation: "+ths.map(k=>N[k][1]).join("; ")+". Experiments that invoke or support the explanation (not necessarily citing this theorist): "+names(exps.filter(e=>P[e][3].some(k=>ths.includes(k))))+". Argued against or found too small by: "+names(exps.filter(e=>(P[e][5]||[]).some(k=>ths.includes(k))))+"."}
+else info.textContent=N[cur][1]+": "+names(exps)}
+function pick(k){cur=cur===k?null:k;clearButton.disabled=!cur;map.classList.toggle("sel",!!cur);if(!cur){for(const n in el){el[n].classList.remove("on");el[n].setAttribute("aria-pressed","false")}info.textContent="Nothing selected."}draw()}
+const viewport=document.getElementById("wrap"),clearButton=document.getElementById("clear");
+document.getElementById("left").onclick=()=>viewport.scrollLeft=0;
+document.getElementById("right").onclick=()=>viewport.scrollLeft=viewport.scrollWidth;
+clearButton.onclick=()=>{if(cur)pick(cur)};
+addEventListener("resize",draw);
+if(window.ResizeObserver)new ResizeObserver(draw).observe(map);
+function table(id,head,rows){const t=document.createElement("table");[head,...rows].forEach((r,i)=>{const tr=t.insertRow();r.forEach(c=>{const d=document.createElement(i?"td":"th");d.textContent=c;tr.append(d)})});document.getElementById(id).append(t)}
+table("tsrc",["Source","Range","Field","How circular","Used by / note"],[
+["DSTMS organic crystal + filter","filtered at 3 THz (SrTiO3 Kerr); 2.9 THz (X-ray diffraction)","1.15 MV/cm peak linear broadband; about 230 kV/cm circular","Quartz quarter-wave plate","Stockholm (1 kHz); SwissFEL"],
+["PNPA, signal + idler","not stated","not stated for circular","Polarization optic recombines; variable delay","BYU and LCLS (EuTiO3, preprint)"],
+["Two DAST crystals, orthogonal","0.5-5 THz","981 and 1151 kV/cm p-p per linear arm","Relative delay","BYU (LiNbO3)"],
+["DAST chirped-pulse DFG","8-14 THz","0.56 MV/cm maximum incident","Cross-polarized beams, variable delay","Rice (CeF3), 5 kHz"],
+["PNPA, linear record","not stated","2.9 MV/cm p-p linear","(see PNPA row above)","Source characterisation"],
+["LiNbO3 tilted pulse front","about 0.5 THz","not stated here","Sagnac delay (elliptical); metasurface","SrTiO3 second harmonic; Li et al. 2024"],
+["OPA difference-frequency (mid-IR)","25.8 THz (SiC)","5 MV/cm","Interferometer-based variable waveplate","MPSD"],
+["Pulse-shaped intrapulse DFG","14-39 THz","not stated","Spatial light modulator","Matsunaga group"],
+["Accelerator TELBE","0.7 THz narrowband in this run","about 300 kV/cm","Quartz quarter-wave plate","Prague/HZDR (KTaO3), 50 kHz"],
+["Free-electron laser FELIX","20-120 micrometre used (CeF3); facility wider","not stated","Image rotator + Si prism; zero-order wave plate (mid-IR)","Radboud"],
+["Spintronic emitter","broadband","1.5 MV/cm peak linear","Cascaded emitters, about 100 kV/cm (from your proposal)","No chiral-phonon use found"],
+["Air plasma; photoconductive","not checked","not verified","not checked","No chiral-phonon use found"]]);
+table("tmet",["Probe","Measures","Limit"],[
+["Time-resolved Faraday / Kerr","Rotation of probe polarization","Cannot alone separate magnetization from third-order optics"],
+["Differential chopping, angle averaging","Removes linear-pump artefacts","Does not remove circular third-order rotation"],
+["Stray-field magnetometry","Field outside the sample","Needs a geometry model; misses confined fields"],
+["Ultrafast X-ray magnetic dichroism","Element-specific moment","Limited sensitivity; only probed shells"],
+["Ultrafast X-ray diffraction","Ion trajectories, lattice angular momentum","Not the electronic moment"],
+["Second-harmonic polarimetry","Transient symmetry","Time-reversal breaking, not size of magnetization"],
+["THz Kerr","Birefringence","Characterises ionic and electronic backgrounds"],
+["Magneto-Raman / magneto-THz","Phonon splitting in an applied field","The reverse effect, not driven magnetization"],
+["Neutron and resonant X-ray scattering","Phonon chirality and symmetry","Not driven magnetization"],
+["Spin / orbital transport","Angular momentum transferred","Interface and thermal contributions"],
+["Magneto-optic imaging","Permanent switching","Field size not measured; heating and strain"]]);
+table("tth",["Idea","Who","In plain words","Where it stands"],[
+["Early phonon-moment theory","Rebane (1983)","Optical phonons carry a magnetic moment that affects the infrared Faraday effect","Needs an applied static field; cited by later theory"],
+["Ionic current loops","Juraschek, Spaldin, Balatsky","Circling ions act as tiny coils","Far too small for the SrTiO3 rotation; compatible with SiC bound"],
+["Spin-phonon effective field","Juraschek, Neuman, Narang","Phonons split spin levels, spins polarize","Predicted for CeCl3 (tens of tesla); CeF3 supports the mechanism, not that size; one preprint disputes the phonon-resonant reading"],
+["Electron-phonon transfer","Shabala, Geilhufe","Circling lattice drives electron spin or orbit","SrTiO3: about 40 mT in 2024 with a chosen coupling, but about 0.5 mT in a 2026 preprint from the same group (measured 32 mT). KTaO3: about 0.1 µB if doped or with hot electrons (Geilhufe, Hergert)"],
+["Berry phase / quantum geometry","Klebl, Balatsky; Yao, Murakami","Circling ions give electrons a geometric phase and angular momentum","Size depends strongly on model and material; Klebl finds SrTiO3 rotation similar to Basini; no decisive test"],
+["Geometric orbital magnetization (foundations)","Ceresoli, Tosatti (abstract only); Trifunovic, Ono, Watanabe; Xiao, Ren, Niu","Slow periodic atomic motion produces an electronic orbital moment","Theory only for driven experiments"],
+["Inertial coupling; the name phonon Barnett","Coupling: Geilhufe. Name used by experimentalists (Basini, Davies)","Lattice rotation acts like mechanical rotation","No independent test found"],
+["Non-Maxwellian field","Merlin","Large field inside, invisible outside; chirality plays no role","Not tested directly by the SiC work, on which Merlin is a co-author"],
+["Third-order optics","Sellati, Fiore, Benfatto","Pump changes the optics; no magnetization needed","Estimate for SrTiO3 rests on a model ratio"],
+["Electronic inverse Faraday effect","Pitaevskii, Pershan (1960s); Oppeneer","Rotating light induces magnetization; modern papers read it as direct electron driving","Experimenters assign part of the LiNbO3 and EuTiO3 signal to it"],
+["Orbit-lattice coupling to crystal-field levels","Chaudhary, Juraschek","Electronic levels of the ion give phonons a large moment","Theory for 4f halides and 3d oxides"],
+["Resonant inverse Faraday effect in crystal-field levels","Zalewski (experiment); Oppeneer (calculation)","Response follows the electronic resonance, not the phonon","CeF3 sign reversal across resonance; preprint"],
+["Orbital model of Ti-O bonds","Urazhdin","Orbital currents dress the phonon","Published in PRB 2025"],
+["Localized Raman; quantum ionic states","Experimentalists' models: Wang and Tian; Choi et al.","Local bonds, or beating between split ionic states","Preprints only"],
+["Electronic Berry curvature","Ren; W. Chen; H. Chen","Band structure gives phonons a moment","Model estimates match static-field splittings in order of magnitude"]]);
+table("tgrp",["Group","Where","Works on"],[
+["Cavalleri, Buzzi, Först","MPSD Hamburg","SiC stray field; ferroaxial switching"],
+["Bonetti; Basini","Stockholm and Ca' Foscari; ETH Zurich","SrTiO3 Kerr"],
+["H. Zhu","Rice","CeF3"],["J. Johnson","BYU","LiNbO3, organic-crystal sources"],
+["Gedik","MIT","FePS3, FePSe3"],["K. Nelson","MIT","FePS3; SrTiO3 collaborations"],
+["Kirilyuk, Davies","HFML-FELIX / Radboud","Switching, CeF3"],["Kimel, Afanasiev","Radboud","Antiferromagnetic domain walls"],
+["Kamba, Kadlec, Kužel","Czech Academy, Prague","KTaO3"],["Deinert, Kovalev","HZDR; TU Dortmund (TELBE)","Accelerator THz facility"],
+["Maehrlein, Wolf","FHI Berlin / Dresden","Angular-momentum transfer in Bi2Se3"],
+["Mankowsky, Lemke, Staub, Ueda","PSI","X-ray diffraction and RIXS"],
+["Kono, Baydin","Rice","PbTe"],["C. Tian","Fudan","TeO2"],["Dali Sun, Jun Liu","NC State","Orbital Seebeck in quartz"],
+["Satoh","Science Tokyo","Raman on chiral crystals"],
+["Juraschek (theory)","TU/e","Ab initio phonon magnetism"],["Geilhufe (theory)","Chalmers","Electron-phonon and inertial"],
+["Benfatto (theory)","Sapienza Rome","Optical origins of rotation"],["Merlin (theory)","Michigan","Non-Maxwellian fields"],
+["L. Zhang (theory)","Nanjing Normal ?","Phonon angular momentum"],["Rubio, Viñas Boström (theory)","MPSD / San Sebastián","Spin-phonon coupling"],
+["Spaldin; Oppeneer; Balatsky; Murakami; Romao (theory)","ETH; Uppsala; others ?","Related theory"]]);
+</script>
+</body>
+</html>
